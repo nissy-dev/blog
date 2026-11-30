@@ -11,7 +11,7 @@
     "deploy": "wrangler deploy --minify"
   },
   "dependencies": {
-    "hono": "4.13.17"
+    "hono": "4.13.18"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261108.1",
