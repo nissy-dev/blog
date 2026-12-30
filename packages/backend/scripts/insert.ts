@@ -11,32 +11,19 @@ const ENDPOINT =
     : "http://localhost:8787");
 
 async function main() {
+  const postIds = await getPostIds(CONTENTS_DIR);
   const authInfo = process.env.AUTH_INFO;
   if (WORKER_ENV === "production" && !authInfo) {
     throw new Error("AUTH_INFO is required to update the production index");
   }
   const token = btoa(authInfo ?? "username:password");
-  const headers = { Authorization: `Basic ${token}` };
-
-  if (process.argv.includes("--check-auth")) {
-    const res = await fetch(`${ENDPOINT}/api/fts/index/ready`, {
-      headers,
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (res.status !== 204) {
-      throw new Error(`Index authentication check failed: HTTP ${res.status}`);
-    }
-    return;
-  }
-
-  const postIds = await getPostIds(CONTENTS_DIR);
   for (const postId of postIds) {
     const post = await getPostById(CONTENTS_DIR, postId);
     const res = await fetch(`${ENDPOINT}/api/fts/upsert`, {
       method: "PUT",
       headers: {
-        ...headers,
         "Content-Type": "application/json",
+        Authorization: `Basic ${token}`,
       },
       body: JSON.stringify({
         id: postId,
