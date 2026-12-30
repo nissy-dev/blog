@@ -17,12 +17,18 @@ on:
       - ".github/actions/setup/**"
       - ".github/workflows/deploy.yaml"
   workflow_dispatch:
+    inputs:
+      reindex:
+        description: Rebuild the search index after deployment
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: blog-worker-deploy
+  queue: max
 
 jobs:
   deploy:
@@ -32,7 +38,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check for article changes
+        id: articles
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed_files=$(git diff --name-only "$BEFORE_SHA" HEAD -- contents/)
+          if [ -n "$changed_files" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: ./.github/actions/setup
       - name: Build frontend
         run: pnpm --filter @blog/frontend build
@@ -42,3 +63,15 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      - name: Rebuild search index
+        if: success() && (steps.articles.outputs.changed == 'true' || inputs.reindex)
+        working-directory: packages/backend
+        run: |
+          : "${AUTH_INFO:?AUTH_INFO is required to update the index}"
+          pnpm run db:prod:reset
+          pnpm run db:prod:init
+          pnpm run db:prod:insert
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          AUTH_INFO: ${{ secrets.AUTH_INFO }}
