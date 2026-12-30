@@ -5,10 +5,9 @@ const CONTENTS_DIR = path.resolve(process.cwd(), "../../contents");
 
 const WORKER_ENV = process.env.WORKER_ENV ?? "development";
 const ENDPOINT =
-  process.env.FTS_API_ORIGIN ??
-  (WORKER_ENV === "production"
+  WORKER_ENV === "production"
     ? "https://blog.nissy-dev.workers.dev"
-    : "http://localhost:8787");
+    : "http://localhost:8787";
 
 async function main() {
   const postIds = await getPostIds(CONTENTS_DIR);
