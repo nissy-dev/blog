@@ -111,6 +111,7 @@ type SearchResultProps = {
 
 const FTS_API_ENDPOINT =
   process.env.NEXT_PUBLIC_FTS_API_ENDPOINT ??
+  // Vercel continues to use the original Worker until the domain cutover.
   (process.env.NODE_ENV === "production"
     ? "https://fts.nissy-dev.workers.dev/api/fts"
     : "http://localhost:8787/api/fts");

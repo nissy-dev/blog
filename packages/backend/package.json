@@ -1,5 +1,5 @@
 {
-  "name": "@blog/fts",
+  "name": "@blog/backend",
   "scripts": {
     "db:local:reset": "wrangler d1 execute blog-fts --local --file=./sqls/reset.sql",
     "db:local:init": "wrangler d1 execute blog-fts --local --file=./sqls/schema.sql",

@@ -5,13 +5,18 @@ const CONTENTS_DIR = path.resolve(process.cwd(), "../../contents");
 
 const WORKER_ENV = process.env.WORKER_ENV ?? "development";
 const ENDPOINT =
-  WORKER_ENV === "production"
-    ? "https://fts.nissy-dev.workers.dev"
-    : "http://localhost:8787";
+  process.env.FTS_API_ORIGIN ??
+  (WORKER_ENV === "production"
+    ? "https://blog.nissy-dev.workers.dev"
+    : "http://localhost:8787");
 
 async function main() {
   const postIds = await getPostIds(CONTENTS_DIR);
-  const token = btoa(process.env.AUTH_INFO ?? "username:password");
+  const authInfo = process.env.AUTH_INFO;
+  if (WORKER_ENV === "production" && !authInfo) {
+    throw new Error("AUTH_INFO is required to update the production index");
+  }
+  const token = btoa(authInfo ?? "username:password");
   for (const postId of postIds) {
     const post = await getPostById(CONTENTS_DIR, postId);
     const res = await fetch(`${ENDPOINT}/api/fts/upsert`, {
@@ -27,9 +32,12 @@ async function main() {
       }),
     });
     if (!res.ok) {
-      console.error(`Failed to insert a post: ${postId}`);
+      throw new Error(`Failed to index ${postId}: HTTP ${res.status}`);
     }
   }
 }
 
-main().catch((error) => console.error(error));
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
