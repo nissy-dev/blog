@@ -6,7 +6,7 @@
     "analyze": "ANALYZE=true next build",
     "dev": "next dev --turbo",
     "build": "next build",
-    "build:cloudflare": "CLOUDFLARE_BUILD=true next build",
+    "build:cloudflare": "CLOUDFLARE_BUILD=true NEXT_PUBLIC_FTS_API_ENDPOINT=/api/fts next build",
     "start": "next start",
     "typecheck": "next typegen && tsc"
   },

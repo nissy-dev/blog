@@ -1,0 +1,44 @@
+name: Deploy blog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "contents/**"
+      - "packages/frontend/**"
+      - "packages/fts/**"
+      - "packages/libs/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".npmrc"
+      - ".tool-versions"
+      - ".github/actions/setup/**"
+      - ".github/workflows/deploy.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-worker-deploy
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build frontend
+        run: pnpm --filter @blog/frontend build:cloudflare
+      - name: Deploy Worker and static assets
+        working-directory: packages/fts
+        run: pnpm run deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
