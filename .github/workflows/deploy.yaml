@@ -38,22 +38,7 @@ jobs:
         run: pnpm --filter @blog/frontend build:cloudflare
       - name: Deploy Worker and static assets
         working-directory: packages/backend
-        run: |
-          secrets_file=$(mktemp "$RUNNER_TEMP/blog-worker-secrets.XXXXXX")
-          trap 'rm -f "$secrets_file"' EXIT
-          node --input-type=module -e '
-            const auth = process.env.AUTH_INFO ?? "";
-            const separator = auth.indexOf(":");
-            if (separator < 1 || separator === auth.length - 1) {
-              throw new Error("AUTH_INFO must contain a username and password");
-            }
-            process.stdout.write(JSON.stringify({
-              AUTH_USERNAME: auth.slice(0, separator),
-              AUTH_PASSWORD: auth.slice(separator + 1),
-            }));
-          ' > "$secrets_file"
-          pnpm run deploy --secrets-file "$secrets_file"
+        run: pnpm run deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          AUTH_INFO: ${{ secrets.AUTH_INFO }}
