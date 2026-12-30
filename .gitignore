@@ -77,6 +77,8 @@ typings/
 
 # Next.js build output
 .next
+/packages/frontend/out/
+.wrangler/
 
 # Nuxt.js build / generate output
 .nuxt
