@@ -12,11 +12,7 @@ const ENDPOINT =
 
 async function main() {
   const postIds = await getPostIds(CONTENTS_DIR);
-  const authInfo = process.env.AUTH_INFO;
-  if (WORKER_ENV === "production" && !authInfo) {
-    throw new Error("AUTH_INFO is required to update the production index");
-  }
-  const token = btoa(authInfo ?? "username:password");
+  const token = btoa(process.env.AUTH_INFO ?? "username:password");
   for (const postId of postIds) {
     const post = await getPostById(CONTENTS_DIR, postId);
     const res = await fetch(`${ENDPOINT}/api/fts/upsert`, {
