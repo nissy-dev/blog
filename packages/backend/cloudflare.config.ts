@@ -17,9 +17,6 @@ export default defineConfig(({ mode }) => {
       env: {
         DB: bindings.d1({ id: databaseId, name: "blog-fts" }),
         WORKER_ENV: bindings.text(isLocal ? "development" : "production"),
-        // Production credentials are configured in the Worker settings.
-        AUTH_USERNAME: isLocal ? bindings.text("username") : undefined,
-        AUTH_PASSWORD: isLocal ? bindings.text("password") : undefined,
       },
     },
   };
