@@ -7,4 +7,5 @@ const withBundleAnalyzer = NextBundleAnalyzer({
 export default withBundleAnalyzer({
   agentRules: false,
   staticPageGenerationTimeout: 300,
+  output: "export",
 });

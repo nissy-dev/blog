@@ -1,7 +1,13 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
-    "includes": ["**", "!**/.next", "!**/.wrangler"]
+    "includes": [
+      "**",
+      "!**/.next",
+      "!**/.wrangler",
+      "!packages/backend/.cloudflare",
+      "!packages/frontend/out"
+    ]
   },
   "assist": {
     "actions": {

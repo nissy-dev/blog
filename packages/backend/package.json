@@ -1,0 +1,25 @@
+{
+  "name": "@blog/backend",
+  "type": "module",
+  "scripts": {
+    "db:local:reset": "tsx scripts/d1.ts local ./sqls/reset.sql",
+    "db:local:init": "tsx scripts/d1.ts local ./sqls/schema.sql",
+    "db:local:insert": "tsx scripts/insert.ts",
+    "db:prod:reset": "tsx scripts/d1.ts production ./sqls/reset.sql",
+    "db:prod:init": "tsx scripts/d1.ts production ./sqls/schema.sql",
+    "db:prod:insert": "WORKER_ENV=production tsx scripts/insert.ts",
+    "dev": "cf dev --mode local",
+    "deploy": "cf deploy --no-provision",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "hono": "4.13.18"
+  },
+  "devDependencies": {
+    "@blog/libs": "workspace:*",
+    "@cloudflare/workers-types": "5.20261210.1",
+    "cf": "1.4.0",
+    "tsx": "4.23.16",
+    "wrangler": "4.177.0"
+  }
+}

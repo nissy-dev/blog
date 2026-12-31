@@ -30,10 +30,12 @@ app.use("*", async (c, next) => {
 app.put(
   "/api/fts/upsert",
   async (c, next) => {
-    const auth = basicAuth({
-      username: c.env.AUTH_USERNAME,
-      password: c.env.AUTH_PASSWORD,
-    });
+    const { WORKER_ENV, AUTH_USERNAME, AUTH_PASSWORD } = c.env;
+    const credentials =
+      WORKER_ENV === "development"
+        ? { username: "username", password: "password" }
+        : { username: AUTH_USERNAME, password: AUTH_PASSWORD };
+    const auth = basicAuth(credentials);
     await auth(c, next);
   },
   async (c) => {

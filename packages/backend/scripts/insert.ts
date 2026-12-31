@@ -6,7 +6,7 @@ const CONTENTS_DIR = path.resolve(process.cwd(), "../../contents");
 const WORKER_ENV = process.env.WORKER_ENV ?? "development";
 const ENDPOINT =
   WORKER_ENV === "production"
-    ? "https://fts.nissy-dev.workers.dev"
+    ? "https://blog.nissy-dev.workers.dev"
     : "http://localhost:8787";
 
 async function main() {
@@ -27,9 +27,12 @@ async function main() {
       }),
     });
     if (!res.ok) {
-      console.error(`Failed to insert a post: ${postId}`);
+      throw new Error(`Failed to index ${postId}: HTTP ${res.status}`);
     }
   }
 }
 
-main().catch((error) => console.error(error));
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

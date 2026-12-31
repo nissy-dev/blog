@@ -111,8 +111,8 @@ type SearchResultProps = {
 
 const FTS_API_ENDPOINT =
   process.env.NODE_ENV === "production"
-    ? "https://fts.nissy-dev.workers.dev"
-    : "http://localhost:8787";
+    ? "/api/fts"
+    : "http://localhost:8787/api/fts";
 
 const SearchResults = ({ searchQuery, onClickLink }: SearchResultProps) => {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -120,7 +120,7 @@ const SearchResults = ({ searchQuery, onClickLink }: SearchResultProps) => {
   useEffect(() => {
     async function fetchSearchResults() {
       const response = await fetch(
-        `${FTS_API_ENDPOINT}/api/fts/search?q=${searchQuery}`,
+        `${FTS_API_ENDPOINT}/search?${new URLSearchParams({ q: searchQuery })}`,
         {
           method: "GET",
           headers: {
